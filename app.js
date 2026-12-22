@@ -158,7 +158,7 @@ function detailBody(k,i){const id=i.id,c=cfg[k];
  const links=(i.links||'').split(/\s+/).filter(s=>/^https?:\/\//i.test(s));if(links.length)body+='<div class="detailblock"><h3>الروابط</h3>'+links.map(l=>'<div><a href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">'+esc(l)+'</a></div>').join('')+'</div>';}
  if(c.files&&(i.files||[]).length)body+='<div class="detailblock"><h3>الملفات</h3>'+(i.files||[]).map((f,n)=>'<button class="textbtn" data-file="'+n+'" data-k="'+k+'" data-id="'+esc(id)+'">'+ico('download',15)+' '+esc(f.name)+'</button>').join('')+'</div>';
  if(c.logs)body+=c.logs.map((label,n)=>'<div class="detailblock"><div class="row"><h3>'+label+'</h3><button class="textbtn" data-log-add="'+n+'" data-k="'+k+'" data-id="'+esc(id)+'">+ إضافة</button></div>'+((i.logs?.[n]||[]).map(e=>'<div class="entry"><div class="row"><span class="sub">'+fmtDate(e.at,true)+'</span><div><button class="textbtn" data-log-edit="'+esc(e.id)+'" data-n="'+n+'" data-k="'+k+'" data-id="'+esc(id)+'">تعديل</button><button class="textbtn" data-log-delete="'+esc(e.id)+'" data-n="'+n+'" data-k="'+k+'" data-id="'+esc(id)+'">حذف</button></div></div><p>'+esc(e.text)+'</p></div>').join('')||'<p class="sub">لا توجد سجلات بعد.</p>')+'</div>').join('');
- body+='<div class="formactions">'+(k==='tasks'?'<button class="secondary" data-toggle="'+esc(id)+'">'+(!pending(i)?'إعادة فتح':'إنجاز')+'</button><button class="secondary" data-archive="'+esc(id)+'">'+(i.status==='مؤرشفة'?'استعادة':'أرشفة')+'</button>':'')+'<button class="danger" data-delete="'+k+'" data-id="'+esc(id)+'">'+ico('trash',16)+' حذف</button><button class="primary" data-edit="'+k+'" data-id="'+esc(id)+'">'+ico('edit',16)+' تعديل</button></div>';
+ body+='<div class="formactions">'+(k==='tasks'?'<button class="secondary" data-calendar-task="'+esc(id)+'">'+ico('calendar',16)+' تذكير التقويم</button><button class="secondary" data-toggle="'+esc(id)+'">'+(!pending(i)?'إعادة فتح':'إنجاز')+'</button><button class="secondary" data-archive="'+esc(id)+'">'+(i.status==='مؤرشفة'?'استعادة':'أرشفة')+'</button>':'')+'<button class="danger" data-delete="'+k+'" data-id="'+esc(id)+'">'+ico('trash',16)+' حذف</button><button class="primary" data-edit="'+k+'" data-id="'+esc(id)+'">'+ico('edit',16)+' تعديل</button></div>';
  return body;
 }
 function logForm(k,id,n,entryId=''){const i=data.collections[k].find(x=>x.id===id), e=(i.logs?.[n]||[]).find(x=>x.id===entryId);modalState={type:'log',k,id,n:Number(n),entryId};modal(cfg[k].logs[n],'<form id="log-form"><div class="field"><label for="log-text">التفاصيل</label><textarea id="log-text" required>'+esc(e?.text||'')+'</textarea></div><div class="formactions"><button class="secondary" type="button" data-detail="'+k+'" data-id="'+esc(id)+'">عودة</button><button class="primary">حفظ</button></div></form>');}
@@ -199,7 +199,7 @@ function statsView(){const c=data.collections;const now=new Date();const months=
 function settingsView(){return head('الإعدادات','خصّص تجربتك وأدر بياناتك المحلية.')+
  '<div class="grid2"><section class="panel"><h2>المظهر</h2><div class="setting"><span>نمط العرض</span><select class="control" id="theme"><option value="dark" '+(data.settings.theme==='dark'?'selected':'')+'>داكن</option><option value="light" '+(data.settings.theme==='light'?'selected':'')+'>فاتح</option></select></div><div class="setting"><span>لون التطبيق</span><input type="color" id="accent" value="'+esc(data.settings.accent)+'" aria-label="لون التطبيق"></div>'+
  '<div class="setting"><span>لغة الواجهة</span><select class="control" id="language"><option value="ar">العربية</option><option value="en" '+(data.settings.language==='en'?'selected':'')+'>English</option></select></div></section>'+
- '<section class="panel"><h2>التذكيرات</h2><div class="setting"><div><div>تذكيرات أثناء فتح التطبيق</div><p class="sub">تظهر داخل التطبيق عند حلول وقت المهمة.</p></div><input type="checkbox" id="notifications" '+(data.settings.notifications?'checked':'')+' aria-label="تفعيل التذكيرات"></div></section></div>'+
+ '<section class="panel"><h2>التذكيرات</h2><div class="setting"><div><div>تذكيرات أثناء فتح التطبيق</div><p class="sub">تظهر داخل التطبيق عند حلول وقت المهمة.</p></div><input type="checkbox" id="notifications" '+(data.settings.notifications?'checked':'')+' aria-label="تفعيل التذكيرات"></div><div class="setting"><div>تذكيرات تقويم الآيفون<p class="sub">صدّر المواعيد لاستيرادها إلى التقويم وفحص تنبيهاتها.</p></div><button class="secondary" data-act="calendar-all">تصدير المواعيد</button></div></section></div>'+
  '<div class="section-title"><h2>البيانات والنسخ الاحتياطي</h2></div><section class="panel"><p class="sub">تُحفظ بياناتك في هذا المتصفح على هذا الجهاز. احتفظ بنسخة احتياطية خارج المتصفح بانتظام.</p>'+
  '<div class="setting"><div>تصدير نسخة احتياطية<p class="sub">ملف JSON يتضمن جميع البيانات والإعدادات والمرفقات.</p></div><button class="secondary" data-act="export">'+ico('download',17)+' تصدير</button></div>'+
  '<div class="setting"><div>استعادة نسخة احتياطية<p class="sub">تستبدل البيانات الحالية بعد التأكيد.</p></div><button class="secondary" data-act="import">استيراد</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>'+
@@ -208,6 +208,43 @@ function settingsView(){return head('الإعدادات','خصّص تجربتك 
 }
 function widgetsModal(){widgetDraft??=structuredClone(data.settings.widgets);modalState={type:'widgets'};modal('تخصيص لوحة التحكم','<form id="widgets-form">'+widgetDraft.map((w,n)=>'<div class="setting"><label><input type="checkbox" name="visible" value="'+w.id+'" '+(w.visible?'checked':'')+'> '+widgetNames[w.id]+'</label><div><button type="button" class="secondary small" data-widget-move="'+n+'" data-dir="-1" '+(n===0?'disabled':'')+'>أعلى</button> <button type="button" class="secondary small" data-widget-move="'+n+'" data-dir="1" '+(n===widgetDraft.length-1?'disabled':'')+'>أسفل</button></div></div>').join('')+'<div class="formactions"><button class="primary">حفظ</button></div></form>');}
 function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function calendarModal(id=''){
+ const t=id?data.collections.tasks.find(x=>x.id===id):null;
+ if(id&&!t)return;
+ const list=t?[t]:data.collections.tasks.filter(x=>pending(x)&&(x.date||x.deadline)&&(x.date||x.deadline)>=today());
+ if(!list.length){toast('لا توجد مهام قادمة لها تاريخ.');return;}
+ modalState={type:'calendar',id};
+ modal('تذكير التقويم','<form id="calendar-form"><p class="sub">أنشئ ملف تقويم وافتحه على الآيفون لاستيراد الموعد. تحقق من ضبط التنبيه في تطبيق التقويم. التعديلات اللاحقة في M7 LIFE لا تحدّث الموعد المستورد تلقائياً.</p><div class="formgrid" style="margin-top:14px">'+
+ (t?fieldHTML(field('calDate','تاريخ التذكير','date',{required:true}),t.date||t.deadline||today()):'<p class="field full">عدد المواعيد · '+number(list.length)+'</p>')+
+ (t?fieldHTML(field('calTime','وقت التذكير','time',{required:true}),t.time||'09:00'):fieldHTML(field('defaultTime','الوقت للمهام التي لا وقت لها','time',{required:true}),'09:00'))+
+ '<div class="field"><label for="lead">التنبيه قبل الموعد</label><select id="lead" class="control"><option value="0">عند الموعد</option><option value="5">٥ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option><option value="1440">يوم</option></select></div></div>'+
+ '<div class="formactions"><button type="button" class="secondary" data-act="close">إلغاء</button><button class="primary" type="submit">تنزيل ملف التقويم</button>'+
+ (navigator.canShare?'<button class="secondary" type="button" data-act="calendar-share">مشاركة الملف</button>':'')+'</div></form>');
+}
+const icsEscape = s => String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
+function icsTime(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');}
+function foldLine(line){const enc=new TextEncoder();let out='',part='',size=0;for(const c of line){const n=enc.encode(c).length;if(size+n>75){out+=part+'\r\n';part=' ';size=1;}part+=c;size+=n;}return out+part;}
+function makeCalendar(tasks,opts){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//M7 LIFE//Task Calendar//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ for(const t of tasks){
+  const date=opts.date||t.date||t.deadline,time=opts.time||t.time||opts.defaultTime||'09:00';
+  if(!date)continue;const start=new Date(date+'T'+time+':00');if(Number.isNaN(+start))continue;
+  const end=new Date(+start+15*60000),lead=Number(opts.lead);
+  lines.push('BEGIN:VEVENT','UID:'+icsEscape(t.id)+'@m7-life.local','DTSTAMP:'+icsTime(new Date()),'DTSTART:'+icsTime(start),'DTEND:'+icsTime(end),'SUMMARY:'+icsEscape(t.name));
+  if(t.notes)lines.push('DESCRIPTION:'+icsEscape(t.notes));
+  lines.push('BEGIN:VALARM','TRIGGER:'+(lead?'-PT'+lead+'M':'PT0M'),'ACTION:DISPLAY','DESCRIPTION:'+icsEscape(t.name),'END:VALARM','END:VEVENT');
+ }
+ lines.push('END:VCALENDAR');return lines.map(foldLine).join('\r\n')+'\r\n';
+}
+async function exportCalendar(share=false){
+ const form=$('calendar-form');if(!form?.reportValidity())return;
+ const id=modalState?.id,t=id?data.collections.tasks.find(x=>x.id===id):null;
+ const tasks=t?[t]:data.collections.tasks.filter(x=>pending(x)&&(x.date||x.deadline)&&(x.date||x.deadline)>=today());
+ const fd=new FormData(form),content=makeCalendar(tasks,{date:fd.get('calDate'),time:fd.get('calTime'),defaultTime:fd.get('defaultTime'),lead:$('lead').value});
+ const name='M7-LIFE-reminders.ics',type='text/calendar;charset=utf-8';
+ if(share){const file=new File([content],name,{type:'text/calendar'});try{if(!navigator.canShare({files:[file]})){toast('المشاركة غير متاحة لهذا الملف. استخدم التنزيل.');return;}await navigator.share({files:[file],title:'M7 LIFE'});}catch(e){if(e.name!=='AbortError')toast('تعذرت المشاركة. استخدم التنزيل.');}return;}
+ download(content,name,type);closeModal();toast('تم تنزيل ملف التقويم');
+}
 async function exportData(){const snapshot=structuredClone(data);snapshot.settings.lastExport=stamp();download(JSON.stringify(snapshot,null,2),'M7-LIFE-backup-'+today()+'.json','application/json');data.settings.lastExport=snapshot.settings.lastExport;await commit();render();toast('تم تجهيز النسخة الاحتياطية');}
 function validateBackup(o){if(!o||o.version!==1||!o.collections||!o.settings||!Array.isArray(o.events))throw Error('ملف النسخة غير صالح أو إصداره غير مدعوم.');const freshData=fresh();
  for(const k of collectionKeys){if(!Array.isArray(o.collections[k]))throw Error('بيانات النسخة غير مكتملة.');const ids=new Set();for(const i of o.collections[k]){if(!i||typeof i.id!=='string'||!i.id||typeof i.name!=='string'||ids.has(i.id))throw Error('تحتوي النسخة على عناصر غير صالحة.');ids.add(i.id);for(const f of cfg[k].fields){if(i[f.key]!=null&&!['string','number'].includes(typeof i[f.key]))throw Error('صيغة أحد الحقول غير صالحة.');}if(i.logs&&Object.values(i.logs).some(a=>!Array.isArray(a)||a.some(e=>!e||typeof e.text!=='string'||typeof e.at!=='string')))throw Error('صيغة السجلات غير صالحة.');if(i.files&&(!Array.isArray(i.files)||i.files.some(f=>typeof f.name!=='string'||typeof f.content!=='string'||!f.content.startsWith('data:'))))throw Error('صيغة المرفقات غير صالحة.');}}
@@ -221,6 +258,7 @@ document.addEventListener('click',async e=>{
  if(d.go){go(d.go);return;}
  if(d.add){editItem(d.add);return;}
  if(d.day){editItem('tasks','',{date:d.day});return;}
+ if(d.calendarTask){calendarModal(d.calendarTask);return;}
  if(d.projectTask){editItem('tasks','',{project:d.projectTask});return;}
  if(d.detail){detail(d.detail,d.id);return;}
  if(d.edit){editItem(d.edit,d.id);return;}
@@ -240,13 +278,16 @@ document.addEventListener('click',async e=>{
   case 'menu':modal('الأقسام','<nav class="nav">'+sections.map(navButton).join('')+'</nav>');break;
   case 'search-all':go('assistant');$('chat-input')?.focus();toast('اكتب كلمة للبحث في جميع بياناتك');break;
   case 'widgets':widgetsModal();break;
+  case 'calendar-all':calendarModal();break;
+  case 'calendar-share':await exportCalendar(true);break;
   case 'export':await exportData();break;
   case 'import':$('import-file').click();break;
   case 'reset':confirmBox('حذف جميع البيانات','سيُحذف كل ما حفظته في M7 LIFE على هذا المتصفح. هل تؤكد الحذف النهائي؟',async()=>{const before=data;data=fresh();if(!await commit()){data=before;return;}chat=[];render();toast('تم حذف جميع البيانات');});break;
  }
 });
 document.addEventListener('submit',async e=>{
- const form=e.target;if(!['item-form','log-form','chat-form','widgets-form'].includes(form.id))return;e.preventDefault();
+ const form=e.target;if(!['item-form','log-form','chat-form','widgets-form','calendar-form'].includes(form.id))return;e.preventDefault();
+ if(form.id==='calendar-form'){await exportCalendar();return;}
  if(form.id==='item-form'){const btn=form.querySelector('[type=submit]');btn.disabled=true;try{await submitItem(form);}finally{btn.disabled=false;}return;}
  if(form.id==='log-form'){await saveLog();return;}
  if(form.id==='chat-form'){sendChat($('chat-input').value);return;}
@@ -488,6 +529,22 @@ const translations = Object.fromEntries(`
 الخميس|Thursday
 الجمعة|Friday
 السبت|Saturday
+تذكير التقويم|Calendar reminder
+تذكيرات تقويم الآيفون|iPhone Calendar reminders
+صدّر المواعيد لاستيرادها إلى التقويم وفحص تنبيهاتها.|Export events to import into Calendar and check their alerts.
+تصدير المواعيد|Export events
+تاريخ التذكير|Reminder date
+وقت التذكير|Reminder time
+الوقت للمهام التي لا وقت لها|Time for tasks without a time
+التنبيه قبل الموعد|Alert before event
+عند الموعد|At event time
+٥ دقائق|5 minutes
+١٥ دقيقة|15 minutes
+٣٠ دقيقة|30 minutes
+ساعة|1 hour
+يوم|1 day
+تنزيل ملف التقويم|Download calendar file
+مشاركة الملف|Share file
 `.trim().split('\n').map(line=>line.split('|')));
 function translated(text){if(translations[text])return translations[text];const suffix=text.endsWith(' *')?' *':'';const base=suffix?text.slice(0,-2):text;if(translations[base])return translations[base]+suffix;for(const [ar,en] of [['إضافة ','Add '],['تعديل ','Edit '],['حذف ','Delete '],['ابحث في ','Search in ']]){if(base.startsWith(ar)&&translations[base.slice(ar.length)])return en+translations[base.slice(ar.length)]+suffix;}return text;}
 function translateUI(){
